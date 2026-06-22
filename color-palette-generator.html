@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Palette Generator</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f4f4f8;
+    --surface2: #eaeaf0;
+    --border: #d8d8e8;
+    --text: #1a1a2e;
+    --text-muted: #666688;
+    --accent: #7c6af7;
+    --accent-hover: #9585ff;
+    --radius: 10px;
+    --font: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  header h1 span {
+    color: var(--accent);
+  }
+
+  .badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    letter-spacing: 0.5px;
+  }
+
+  .controls-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  input[type="color"] {
+    width: 56px;
+    height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    background: var(--surface2);
+    cursor: pointer;
+  }
+
+  input[type="text"], select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    padding: 8px 12px;
+    height: 40px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input[type="text"]:focus, select:focus {
+    border-color: var(--accent);
+  }
+
+  input[type="text"] { width: 120px; }
+  select { width: 200px; cursor: pointer; }
+
+  select option { background: var(--surface2); }
+
+  .btn {
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+
+  .btn-ghost {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-sm {
+    height: 30px;
+    padding: 0 12px;
+    font-size: 11px;
+    border-radius: 6px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .palette-section {
+    margin-bottom: 32px;
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+  }
+
+  .swatch-card {
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: transform 0.15s, box-shadow 0.15s;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .swatch-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  .swatch-color {
+    height: 90px;
+    width: 100%;
+    position: relative;
+  }
+
+  .swatch-copy-hint {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.9);
+    background: rgba(0,0,0,0.3);
+    opacity: 0;
+    transition: opacity 0.15s;
+    letter-spacing: 0.4px;
+  }
+
+  .swatch-card:hover .swatch-copy-hint { opacity: 1; }
+
+  .swatch-info {
+    background: var(--surface);
+    padding: 10px 12px;
+  }
+
+  .swatch-hex {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+
+  .swatch-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .swatch-contrast {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .contrast-badge {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 4px;
+    letter-spacing: 0.3px;
+  }
+
+  .contrast-pass { background: #1a3a2a; color: #4ade80; }
+  .contrast-fail { background: #3a1a1a; color: #f87171; }
+
+  .shades-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 8px;
+  }
+
+  .shade-card {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+
+  .shade-card:hover { transform: translateY(-2px); }
+
+  .shade-color {
+    height: 60px;
+    position: relative;
+  }
+
+  .shade-label-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity 0.12s;
+    letter-spacing: 0.3px;
+  }
+
+  .shade-card:hover .shade-label-overlay { opacity: 1; }
+
+  .shade-info {
+    background: var(--surface);
+    padding: 5px 8px;
+  }
+
+  .shade-num {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .shade-hex {
+    font-family: 'Courier New', monospace;
+    font-size: 9px;
+    color: var(--text);
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 5px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .tab:not(.active):hover {
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .export-area {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .export-code {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: #2d6a3f;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    white-space: pre;
+    overflow-x: auto;
+    max-height: 320px;
+    overflow-y: auto;
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+
+  .saved-palettes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .saved-palette-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .saved-palette-card:hover { border-color: var(--accent); }
+
+  .saved-palette-swatches {
+    display: flex;
+    height: 60px;
+  }
+
+  .saved-palette-swatch {
+    flex: 1;
+  }
+
+  .saved-palette-meta {
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .saved-palette-name {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .saved-palette-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--accent);
+    color: white;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.2s;
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .separator {
+    flex: 1;
+  }
+
+  .wcag-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+
+  .wcag-table th {
+    text-align: left;
+    padding: 8px 12px;
+    background: var(--surface2);
+    color: var(--text-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .wcag-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .wcag-table tr:last-child td { border-bottom: none; }
+
+  .color-dot {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    margin-right: 6px;
+    vertical-align: middle;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .no-saved {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 40px;
+    font-size: 14px;
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 14px; }
+    .controls-row { gap: 12px; }
+    .swatches { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Color Palette <span>Generator</span></h1>
+  <span class="badge">Wave.tv Design Tools</span>
+</header>
+
+<div class="controls-row">
+  <div class="control-group">
+    <label>Base Color</label>
+    <input type="color" id="colorPicker" value="#7c6af7">
+  </div>
+  <div class="control-group">
+    <label>Hex</label>
+    <input type="text" id="hexInput" value="#7c6af7" maxlength="7" placeholder="#000000">
+  </div>
+  <div class="control-group">
+    <label>Harmony</label>
+    <select id="harmonySelect">
+      <option value="complementary">Complementary</option>
+      <option value="analogous">Analogous</option>
+      <option value="triadic">Triadic</option>
+      <option value="tetradic">Tetradic (Square)</option>
+      <option value="split">Split-Complementary</option>
+      <option value="monochromatic">Monochromatic</option>
+    </select>
+  </div>
+  <div class="separator"></div>
+  <button class="btn btn-ghost" onclick="randomColor()">&#9861; Random</button>
+  <button class="btn btn-primary" onclick="savePalette()">+ Save Palette</button>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('palette', this)">Palette</button>
+  <button class="tab" onclick="switchTab('shades', this)">Shades & Tints</button>
+  <button class="tab" onclick="switchTab('accessibility', this)">Accessibility</button>
+  <button class="tab" onclick="switchTab('export', this)">Export</button>
+  <button class="tab" onclick="switchTab('saved', this)">Saved</button>
+</div>
+
+<div id="tab-palette" class="tab-content active">
+  <div class="palette-section">
+    <div class="section-header">
+      <span class="section-title" id="harmonyLabel">Complementary</span>
+      <button class="btn btn-ghost btn-sm" onclick="copyAllHex()">Copy All Hex</button>
+    </div>
+    <div class="swatches" id="harmonySwatches"></div>
+  </div>
+</div>
+
+<div id="tab-shades" class="tab-content">
+  <div class="palette-section">
+    <div class="section-header">
+      <span class="section-title">Shades (Dark → Light)</span>
+      <button class="btn btn-ghost btn-sm" onclick="copyAllShades()">Copy All Hex</button>
+    </div>
+    <div class="shades-grid" id="shadesGrid"></div>
+  </div>
+</div>
+
+<div id="tab-accessibility" class="tab-content">
+  <div class="palette-section">
+    <div class="section-header">
+      <span class="section-title">WCAG Contrast Check</span>
+    </div>
+    <div id="accessibilityContent"></div>
+  </div>
+</div>
+
+<div id="tab-export" class="tab-content">
+  <div class="export-area">
+    <div class="section-header" style="margin-bottom: 12px;">
+      <span class="section-title">Export Format</span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost btn-sm" onclick="setExportFormat('css')" id="fmt-css">CSS Vars</button>
+        <button class="btn btn-ghost btn-sm" onclick="setExportFormat('scss')" id="fmt-scss">SCSS</button>
+        <button class="btn btn-ghost btn-sm" onclick="setExportFormat('json')" id="fmt-json">JSON</button>
+        <button class="btn btn-ghost btn-sm" onclick="setExportFormat('tailwind')" id="fmt-tailwind">Tailwind</button>
+      </div>
+    </div>
+    <pre class="export-code" id="exportCode"></pre>
+    <button class="btn btn-primary" onclick="copyExport()">Copy Export</button>
+  </div>
+</div>
+
+<div id="tab-saved" class="tab-content">
+  <div class="section-header">
+    <span class="section-title" id="savedCount">Saved Palettes (0)</span>
+    <button class="btn btn-ghost btn-sm" onclick="clearSaved()" style="color:#f87171;">Clear All</button>
+  </div>
+  <div class="saved-palettes" id="savedPalettes">
+    <div class="no-saved">No saved palettes yet. Generate a palette and click "Save Palette".</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── Color Math ────────────────────────────────────────────────────────────
+
+function hexToRgb(hex) {
+  const h = hex.replace('#','');
+  return {
+    r: parseInt(h.slice(0,2),16),
+    g: parseInt(h.slice(2,4),16),
+    b: parseInt(h.slice(4,6),16)
+  };
+}
+
+function rgbToHex(r,g,b) {
+  return '#' + [r,g,b].map(v => Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+}
+
+function rgbToHsl(r,g,b) {
+  r/=255; g/=255; b/=255;
+  const max=Math.max(r,g,b), min=Math.min(r,g,b);
+  let h,s,l=(max+min)/2;
+  if(max===min) { h=s=0; }
+  else {
+    const d=max-min;
+    s=l>0.5?d/(2-max-min):d/(max+min);
+    switch(max){
+      case r: h=((g-b)/d+(g<b?6:0))/6; break;
+      case g: h=((b-r)/d+2)/6; break;
+      case b: h=((r-g)/d+4)/6; break;
+    }
+  }
+  return { h: Math.round(h*360), s: Math.round(s*100), l: Math.round(l*100) };
+}
+
+function hslToRgb(h,s,l) {
+  s/=100; l/=100;
+  const k=n=>(n+h/30)%12;
+  const a=s*Math.min(l,1-l);
+  const f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
+  return { r:Math.round(f(0)*255), g:Math.round(f(8)*255), b:Math.round(f(4)*255) };
+}
+
+function hslToHex(h,s,l) {
+  const {r,g,b}=hslToRgb(h,s,l);
+  return rgbToHex(r,g,b);
+}
+
+function hexToHsl(hex) {
+  const {r,g,b}=hexToRgb(hex);
+  return rgbToHsl(r,g,b);
+}
+
+// ─── Harmony Generation ────────────────────────────────────────────────────
+
+const HARMONY_LABELS = {
+  complementary: 'Complementary',
+  analogous: 'Analogous',
+  triadic: 'Triadic',
+  tetradic: 'Tetradic (Square)',
+  split: 'Split-Complementary',
+  monochromatic: 'Monochromatic',
+};
+
+function generateHarmony(hex, type) {
+  const { h, s, l } = hexToHsl(hex);
+  const shift = (hue, deg) => ((hue + deg) % 360 + 360) % 360;
+
+  const make = (hue, sat=s, lit=l, label='') => ({
+    hex: hslToHex(hue, Math.min(100, sat), Math.max(5, Math.min(95, lit))),
+    label
+  });
+
+  const base = { hex, label: 'Base' };
+
+  switch(type) {
+    case 'complementary':
+      return [
+        base,
+        make(shift(h,180), s, l, 'Complement'),
+        make(h, s, Math.min(95, l+15), 'Light'),
+        make(h, s, Math.max(10, l-20), 'Dark'),
+        make(shift(h,180), s, Math.min(95, l+15), 'Light Comp'),
+        make(shift(h,180), s, Math.max(10, l-20), 'Dark Comp'),
+      ];
+    case 'analogous':
+      return [
+        make(shift(h,-60), s, l, '-60°'),
+        make(shift(h,-30), s, l, '-30°'),
+        base,
+        make(shift(h,30), s, l, '+30°'),
+        make(shift(h,60), s, l, '+60°'),
+      ];
+    case 'triadic':
+      return [
+        base,
+        make(shift(h,120), s, l, 'Triad 2'),
+        make(shift(h,240), s, l, 'Triad 3'),
+        make(h, s, Math.min(95, l+18), 'Base Light'),
+        make(shift(h,120), s, Math.min(95, l+18), 'T2 Light'),
+        make(shift(h,240), s, Math.min(95, l+18), 'T3 Light'),
+      ];
+    case 'tetradic':
+      return [
+        base,
+        make(shift(h,90), s, l, 'Square 2'),
+        make(shift(h,180), s, l, 'Square 3'),
+        make(shift(h,270), s, l, 'Square 4'),
+      ];
+    case 'split':
+      return [
+        base,
+        make(shift(h,150), s, l, 'Split 1'),
+        make(shift(h,210), s, l, 'Split 2'),
+        make(h, s, Math.min(95, l+18), 'Base Light'),
+        make(shift(h,150), s, Math.min(95, l+18), 'S1 Light'),
+        make(shift(h,210), s, Math.min(95, l+18), 'S2 Light'),
+      ];
+    case 'monochromatic':
+      return [
+        make(h, s, 15, '900'),
+        make(h, s, 28, '700'),
+        make(h, s, 42, '500'),
+        base,
+        make(h, Math.max(10, s-20), 72, '200'),
+        make(h, Math.max(5, s-35), 88, '100'),
+        make(h, Math.max(3, s-45), 95, '50'),
+      ];
+  }
+}
+
+// ─── Shades ────────────────────────────────────────────────────────────────
+
+function generateShades(hex) {
+  const { h, s } = hexToHsl(hex);
+  const steps = [950,900,800,700,600,500,400,300,200,100,50];
+  const lightnesses = [8,14,24,34,44,54,64,74,82,89,95];
+  return steps.map((n, i) => ({
+    num: n,
+    hex: hslToHex(h, Math.max(5, s * (1 - i * 0.03)), lightnesses[i]),
+  }));
+}
+
+// ─── Contrast / Accessibility ──────────────────────────────────────────────
+
+function relativeLuminance(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  return [r,g,b].reduce((acc, v) => {
+    v /= 255;
+    return acc + (v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4));
+  }, 0) / 3; // rough approx — proper formula below
+}
+
+function luminance(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const toLinear = c => {
+    c /= 255;
+    return c <= 0.03928 ? c/12.92 : Math.pow((c+0.055)/1.055,2.4);
+  };
+  return 0.2126*toLinear(r) + 0.7152*toLinear(g) + 0.0722*toLinear(b);
+}
+
+function contrastRatio(hex1, hex2) {
+  const L1 = luminance(hex1), L2 = luminance(hex2);
+  const bright = Math.max(L1,L2), dark = Math.min(L1,L2);
+  return ((bright+0.05)/(dark+0.05));
+}
+
+function wcagRating(ratio) {
+  if (ratio >= 7) return { label: 'AAA', pass: true };
+  if (ratio >= 4.5) return { label: 'AA', pass: true };
+  if (ratio >= 3) return { label: 'AA Large', pass: true };
+  return { label: 'Fail', pass: false };
+}
+
+function bestTextColor(hex) {
+  const onWhite = contrastRatio(hex, '#ffffff');
+  const onBlack = contrastRatio(hex, '#000000');
+  return onWhite > onBlack ? '#ffffff' : '#000000';
+}
+
+// ─── Render ────────────────────────────────────────────────────────────────
+
+let currentPalette = [];
+let exportFormat = 'css';
+
+function renderHarmony() {
+  const hex = document.getElementById('colorPicker').value;
+  const type = document.getElementById('harmonySelect').value;
+  const colors = generateHarmony(hex, type);
+  currentPalette = colors;
+
+  document.getElementById('harmonyLabel').textContent = HARMONY_LABELS[type];
+
+  const container = document.getElementById('harmonySwatches');
+  container.innerHTML = colors.map(c => swatchHTML(c.hex, c.label)).join('');
+
+  renderShades();
+  renderAccessibility();
+  renderExport();
+}
+
+function swatchHTML(hex, label) {
+  const textColor = bestTextColor(hex);
+  const { h, s, l } = hexToHsl(hex);
+  const crWhite = contrastRatio(hex, '#ffffff').toFixed(1);
+  const crBlack = contrastRatio(hex, '#000000').toFixed(1);
+  const wWhite = wcagRating(parseFloat(crWhite));
+  const wBlack = wcagRating(parseFloat(crBlack));
+
+  return `
+    <div class="swatch-card" onclick="copyHex('${hex}')">
+      <div class="swatch-color" style="background:${hex};">
+        <div class="swatch-copy-hint" style="color:${textColor};">Click to Copy</div>
+      </div>
+      <div class="swatch-info">
+        <div class="swatch-hex">${hex.toUpperCase()}</div>
+        <div class="swatch-label">${label} · H${h} S${s} L${l}</div>
+        <div class="swatch-contrast">
+          <span class="contrast-badge ${wWhite.pass?'contrast-pass':'contrast-fail'}">W ${crWhite}:1</span>
+          <span class="contrast-badge ${wBlack.pass?'contrast-pass':'contrast-fail'}">B ${crBlack}:1</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderShades() {
+  const hex = document.getElementById('colorPicker').value;
+  const shades = generateShades(hex);
+  const container = document.getElementById('shadesGrid');
+
+  container.innerHTML = shades.map(s => {
+    const textColor = bestTextColor(s.hex);
+    return `
+      <div class="shade-card" onclick="copyHex('${s.hex}')">
+        <div class="shade-color" style="background:${s.hex};">
+          <div class="shade-label-overlay" style="color:${textColor};">${s.hex.toUpperCase()}</div>
+        </div>
+        <div class="shade-info">
+          <div class="shade-num">${s.num}</div>
+          <div class="shade-hex">${s.hex.toUpperCase()}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderAccessibility() {
+  const hex = document.getElementById('colorPicker').value;
+  const combos = [
+    { bg: hex, fg: '#ffffff', label: 'White text' },
+    { bg: hex, fg: '#000000', label: 'Black text' },
+    { bg: '#ffffff', fg: hex, label: 'On white bg' },
+    { bg: '#000000', fg: hex, label: 'On black bg' },
+    { bg: '#f0f0f0', fg: hex, label: 'On light gray' },
+    { bg: '#1a1a22', fg: hex, label: 'On dark bg' },
+  ];
+
+  const rows = combos.map(c => {
+    const ratio = contrastRatio(c.bg, c.fg);
+    const ratioStr = ratio.toFixed(2);
+    const aaLarge = ratio >= 3;
+    const aa = ratio >= 4.5;
+    const aaa = ratio >= 7;
+    const pass = r => r ? '<span class="contrast-badge contrast-pass">Pass</span>' : '<span class="contrast-badge contrast-fail">Fail</span>';
+
+    return `<tr>
+      <td>
+        <span class="color-dot" style="background:${c.bg};"></span>${c.label}
+      </td>
+      <td>
+        <span style="background:${c.bg};color:${c.fg};padding:3px 8px;border-radius:4px;font-size:12px;font-weight:600;">Aa</span>
+      </td>
+      <td style="font-family:monospace;">${ratioStr}:1</td>
+      <td>${pass(aaLarge)}</td>
+      <td>${pass(aa)}</td>
+      <td>${pass(aaa)}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('accessibilityContent').innerHTML = `
+    <table class="wcag-table">
+      <thead>
+        <tr>
+          <th>Combination</th>
+          <th>Preview</th>
+          <th>Ratio</th>
+          <th>AA Large (3:1)</th>
+          <th>AA (4.5:1)</th>
+          <th>AAA (7:1)</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function renderExport() {
+  const hex = document.getElementById('colorPicker').value;
+  const type = document.getElementById('harmonySelect').value;
+  const name = type.replace('-','');
+  const shades = generateShades(hex);
+  const colors = currentPalette;
+
+  let code = '';
+
+  if (exportFormat === 'css') {
+    const harmonyVars = colors.map((c,i) => `  --color-${name}-${i+1}: ${c.hex.toUpperCase()}; /* ${c.label} */`).join('\n');
+    const shadeVars = shades.map(s => `  --color-brand-${s.num}: ${s.hex.toUpperCase()};`).join('\n');
+    code = `:root {\n  /* ${HARMONY_LABELS[type]} Palette */\n${harmonyVars}\n\n  /* Brand Shades */\n${shadeVars}\n}`;
+  } else if (exportFormat === 'scss') {
+    const harmonyVars = colors.map((c,i) => `$color-${name}-${i+1}: ${c.hex.toUpperCase()}; // ${c.label}`).join('\n');
+    const shadeVars = shades.map(s => `$color-brand-${s.num}: ${s.hex.toUpperCase()};`).join('\n');
+    code = `// ${HARMONY_LABELS[type]} Palette\n${harmonyVars}\n\n// Brand Shades\n${shadeVars}`;
+  } else if (exportFormat === 'json') {
+    const obj = {
+      harmony: Object.fromEntries(colors.map((c,i) => [`${name}-${i+1}`, { hex: c.hex.toUpperCase(), label: c.label }])),
+      shades: Object.fromEntries(shades.map(s => [s.num, s.hex.toUpperCase()]))
+    };
+    code = JSON.stringify(obj, null, 2);
+  } else if (exportFormat === 'tailwind') {
+    const shadeEntries = shades.map(s => `        ${s.num}: '${s.hex.toUpperCase()}',`).join('\n');
+    code = `// tailwind.config.js\nmodule.exports = {\n  theme: {\n    extend: {\n      colors: {\n        brand: {\n${shadeEntries}\n        },\n      },\n    },\n  },\n}`;
+  }
+
+  document.getElementById('exportCode').textContent = code;
+}
+
+// ─── Saved Palettes ────────────────────────────────────────────────────────
+
+function loadSaved() {
+  try { return JSON.parse(localStorage.getItem('wave-palettes') || '[]'); }
+  catch { return []; }
+}
+
+function storeSaved(palettes) {
+  localStorage.setItem('wave-palettes', JSON.stringify(palettes));
+}
+
+function savePalette() {
+  const hex = document.getElementById('colorPicker').value;
+  const type = document.getElementById('harmonySelect').value;
+  const palettes = loadSaved();
+  const name = prompt('Name this palette:', `${HARMONY_LABELS[type]} ${hex.toUpperCase()}`);
+  if (!name) return;
+
+  palettes.unshift({
+    id: Date.now(),
+    name,
+    base: hex,
+    type,
+    colors: currentPalette.map(c => c.hex),
+  });
+  storeSaved(palettes);
+  renderSaved();
+  toast('Palette saved!');
+}
+
+function renderSaved() {
+  const palettes = loadSaved();
+  const container = document.getElementById('savedPalettes');
+  document.getElementById('savedCount').textContent = `Saved Palettes (${palettes.length})`;
+
+  if (!palettes.length) {
+    container.innerHTML = '<div class="no-saved">No saved palettes yet. Generate a palette and click "Save Palette".</div>';
+    return;
+  }
+
+  container.innerHTML = palettes.map(p => `
+    <div class="saved-palette-card">
+      <div class="saved-palette-swatches">
+        ${p.colors.map(c => `<div class="saved-palette-swatch" style="background:${c};"></div>`).join('')}
+      </div>
+      <div class="saved-palette-meta">
+        <div>
+          <div class="saved-palette-name">${escapeHtml(p.name)}</div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">${HARMONY_LABELS[p.type]} · ${p.base.toUpperCase()}</div>
+        </div>
+        <div class="saved-palette-actions">
+          <button class="btn btn-ghost btn-sm" onclick="loadPalette(${p.id})">Load</button>
+          <button class="btn btn-ghost btn-sm" style="color:#f87171;" onclick="deletePalette(${p.id})">Delete</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function loadPalette(id) {
+  const palettes = loadSaved();
+  const p = palettes.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('colorPicker').value = p.base;
+  document.getElementById('hexInput').value = p.base;
+  document.getElementById('harmonySelect').value = p.type;
+  renderHarmony();
+  switchTab('palette', document.querySelector('.tab'));
+  toast('Palette loaded!');
+}
+
+function deletePalette(id) {
+  const palettes = loadSaved().filter(p => p.id !== id);
+  storeSaved(palettes);
+  renderSaved();
+}
+
+function clearSaved() {
+  if (!confirm('Delete all saved palettes?')) return;
+  storeSaved([]);
+  renderSaved();
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── UI Actions ────────────────────────────────────────────────────────────
+
+function switchTab(name, el) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if (el) el.classList.add('active');
+  if (name === 'saved') renderSaved();
+  if (name === 'export') renderExport();
+}
+
+function setExportFormat(fmt) {
+  exportFormat = fmt;
+  ['css','scss','json','tailwind'].forEach(f => {
+    document.getElementById('fmt-'+f).classList.remove('btn-primary');
+    document.getElementById('fmt-'+f).classList.add('btn-ghost');
+  });
+  document.getElementById('fmt-'+fmt).classList.remove('btn-ghost');
+  document.getElementById('fmt-'+fmt).classList.add('btn-primary');
+  renderExport();
+}
+
+function copyHex(hex) {
+  navigator.clipboard.writeText(hex.toUpperCase()).then(() => toast('Copied ' + hex.toUpperCase()));
+}
+
+function copyAllHex() {
+  const hexes = currentPalette.map(c => c.hex.toUpperCase()).join(', ');
+  navigator.clipboard.writeText(hexes).then(() => toast('Copied all hex values'));
+}
+
+function copyAllShades() {
+  const hex = document.getElementById('colorPicker').value;
+  const shades = generateShades(hex);
+  navigator.clipboard.writeText(shades.map(s => s.hex.toUpperCase()).join(', ')).then(() => toast('Copied shade hex values'));
+}
+
+function copyExport() {
+  const code = document.getElementById('exportCode').textContent;
+  navigator.clipboard.writeText(code).then(() => toast('Copied to clipboard!'));
+}
+
+function randomColor() {
+  const h = Math.floor(Math.random()*360);
+  const s = 50 + Math.floor(Math.random()*40);
+  const l = 35 + Math.floor(Math.random()*30);
+  const hex = hslToHex(h, s, l);
+  document.getElementById('colorPicker').value = hex;
+  document.getElementById('hexInput').value = hex;
+  renderHarmony();
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ─── Event Wiring ──────────────────────────────────────────────────────────
+
+document.getElementById('colorPicker').addEventListener('input', e => {
+  document.getElementById('hexInput').value = e.target.value;
+  renderHarmony();
+});
+
+document.getElementById('hexInput').addEventListener('input', e => {
+  let v = e.target.value.trim();
+  if (!v.startsWith('#')) v = '#' + v;
+  if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+    document.getElementById('colorPicker').value = v;
+    renderHarmony();
+  }
+});
+
+document.getElementById('harmonySelect').addEventListener('change', renderHarmony);
+
+// ─── Init ──────────────────────────────────────────────────────────────────
+
+setExportFormat('css');
+renderHarmony();
+</script>
+</body>
+</html>
